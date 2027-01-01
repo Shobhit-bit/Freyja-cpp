@@ -148,7 +148,7 @@ ImGuiRenderer::ImGuiRenderer(VulkanRenderDevice& vkDev) : RendererBase(vkDev,Vul
        !createDescriptorPool(vkDev,1,2,1,&descriptorPool_) ||
        !createDescriptorSet(vkDev) ||
        !createPipelineLayout(vkDev.device,descriptorSetLayout_,&pipelineLayout_) ||
-       !createGraphicsPipeline(vkDev,renderPass_,pipelineLayout_,{"data/shaders/chapter04/imgui.vert","data/shaders/chapter04/imgui.frag"},&graphicsPipeline_,VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,true,true,true)){
+       !createGraphicsPipeline(vkDev,renderPass_,pipelineLayout_,{"data/shaders/chapter04/imgui.vert","data/shaders/chapter04/imgui.frag"},&graphicsPipeline_,VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,false,true,true)){
         printf("ImGuiRenderer: pipeline creation failed\n");
         exit(EXIT_FAILURE);}}
 ImGuiRenderer::~ImGuiRenderer(){

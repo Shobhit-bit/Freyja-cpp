@@ -75,4 +75,4 @@ void testShaderCompilation(const char* sourceFilename,const char* destFilename){
 // glslang_initialize_process()/finalize_process() are already called in vkdemof.cpp's main().
 // Offline equivalent (shell, not C++):
 //   glslangValidator -V110 --target-env spirv1.3 VK01.vert -o VK01.vrt.bin
-//   glslangValidator -V110 --target-env spirv1.3 VK01.frag -o VK01.frg.binlslangValidator -V110 --target-env spirv1.3 VK01.frag -o VK01.frg.bin
+//   glslangValidator -V110 --target-env spirv1.3 VK01.frag -o VK01.frg.bin
