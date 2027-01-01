@@ -55,4 +55,13 @@ void VulkanRenderContext::composeFrame(VkCOmmandBuffer commandBuffer,uint32_t im
         if(r.enabled_){
             RenderPass rp = r.useDepth_ ? screenRenderPass : screenRenderPass_NoDepth;
         vkFramebuffer fb = (r.useDepth_ ? swapchainFramebuffers: swapchainFrameBuffers_NoDepth)[imageIndex];
+        if(r.renderer_.renderPass_.handle != VK_NULL_HANDLE)
+            rp = r.renderer_.renderPass_;
+        if(r.renderer_.framebuffer_ !=VK_NULL_HANDLE)
+            fb = r.renderer_.framebuffer_;
+        r.renderer_fillCommandBuffer(commandBuffer,imageIndex,fb,rp.handle);}
+    beginRender{ass(commandBuffer,finalRenderPass.handle,imageIndex,defaultScreenRect);
+    vkCmdEndRenderPass(commandBuffer);
+    }
+
 
