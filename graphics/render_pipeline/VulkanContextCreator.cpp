@@ -46,4 +46,13 @@ struct VulkanRenderContext{
     void beginRenderPass(VkCommandBuffer cmdBuffer,VkRenderPass pass,size_t currentImage,const VkRect2D area,VkFramebuffer fb = VK_NULL_HANDLE,uint32_t clearValueCount = 0,const VkClearValue* clearValues = nullptr){
         const VkRenderPassBeginInfo renderPassInfo = {.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,.renderPass = pass,.framebuffer = (fb != VK_NULL_HANDLE) ? fb:swapchainFramebuffers[currentImage],.renderArea = area,.clearValueCount = clearValueCount,.pClearValues = clearValues};
         vkCmdBeginRenderPass(cmdBuffer,&renderPassInfo,VK_SUBPASS_CONTENTS_INLINE);}};
+void VulkanRenderContext::composeFrame(VkCOmmandBuffer commandBuffer,uint32_t imageIndex){
+    const VkRect2D defaultScreenRect{.offset ={0,0},.extent = {.width = vkDev.framebufferWidth,.height = vkDev.framebufferHeight}};
+    static const VkClearValue defaultClearValues[] = {VkClearValue{.color ={1.f,1.f,1.f,1.f}},VkClearValue{.depthStencil = {1.f,0}}};
+    beginRenderPass(commandBuffer,clearRenderPass.handle,imageIndex,defaultScreenRect,VK_NULL_HANDLE,2u,defaultCLearValues);
+    vkCmdEndRenderPass(commandBuffer);
+    for(auto& r:onScreenRenders_)
+        if(r.enabled_){
+            RenderPass rp = r.useDepth_ ? screenRenderPass : screenRenderPass_NoDepth;
+        vkFramebuffer fb = (r.useDepth_ ? swapchainFramebuffers: swapchainFrameBuffers_NoDepth)[imageIndex];
 
