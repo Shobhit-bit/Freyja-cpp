@@ -225,11 +225,13 @@ void ImGuiRenderer::updateBuffers(VulkanRenderDevice& vkDev,uint32_t currentImag
         memcpy(vtx,cmdList->VtxBuffer.Data,cmdList->VtxBuffer.Size*sizeof(ImDrawVert));
         vtx+=cmdList->VtxBuffer.Size;}
     uint32_t* idx = (uint32_t*)((uint8_t*)data+ImGuiVtxBufferSize);
+    uint32_t vtxBase = 0;   // bake each draw list's vertex offset into its indices (the shader doesn't use gl_BaseInstance)
     for(int n=0;n<drawData->CmdListsCount;n++){
         const ImDrawList* cmdList = drawData->CmdLists[n];
         const uint16_t* src = (const uint16_t*)cmdList->IdxBuffer.Data;
         for(int j=0;j<cmdList->IdxBuffer.Size;j++)
-            *idx++ = (uint32_t)*src++;}
+            *idx++ = (uint32_t)*src++ + vtxBase;
+        vtxBase += cmdList->VtxBuffer.Size;}
     vkUnmapMemory(vkDev.device,storageBufferMemory_[currentImage]);}
 class LinearGraph{
     std::deque<float> graph_;
