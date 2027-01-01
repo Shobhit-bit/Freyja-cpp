@@ -1,0 +1,39 @@
+struct VulkanContextCreator{
+    VulkanInstance& instance;
+    VulkanRenderDevice& vkDev;
+    VulkanContextCreator(VulkanInstance& vk,VulkanRenderDevice& dev,void* window,int screenWidth,int screenHeight):instance(vk),vkDev(dev){
+        createInstance(&vk.instance);
+        if(!setupDebugCallbacks(vk.instance,&vk.messenger,vk.reportCallback) || glfwCreateWindowSurface(vk.instance,(GLFWwindow *)window,nullptr,&vk.surface) || !initVulkanRenderDevice3(vk,dev,screenWidth,screenHeight))
+            exit(EXIT_FAILURE);
+    }
+    ~VulkanContextCreator(){
+        destroyVulkanREnderDevice(vkDev);
+        destroyVulkanINstance(instance);
+    }
+};
+struct Renderer{
+    Renderer(VulkanRenderContext& c);
+    virtual void fillCommandBuffer(VkCommandBuffer cmdBuffer,size_t currentImage,VkFramebuffer fb = VK_NULL_HANDLE,VkRenderPass rp = VK_NULL_HANDLE) = 0;
+    virtual void updateBuffers(size_t currentImage) {}};
+struct RenderItem{
+    Renderer& renderer_;
+    bool enabled_ = true;
+    bool useDepth_ = true;
+    explicit RenderItem(Renderer& r,bool useDepth = true)
+        : renderer_(r)
+        ,useDepth_(useDepth)
+        {}
+};
+struct VulkanRenderContext{
+    VulkanInstance vk;
+    VulkanRenderDevice vkDev;
+    VulkanContextCreator ctxCreator;
+    VulkanResources resources;
+    std:: vector<RenderItem> onScreenRenderers_;
+    VulkanTexture depthTexture;
+    RenderPass screenRenderPass;
+    RenderPass acreenRenderPass_NoDepth;
+    RenderPass clearRenderPass,finalRenderPass;
+    std::vector<VkFramebuffer> swapchainFramebuffers;
+    std::vector<VkFramebuffer> swapchainFramebuffers_NoDepth;
+    VulkanRenderContext(void* window,uint32_t screenWidth,uint32_t screenHeight) : ctxCreator(vk,vkDev,window,screenWidth,screenHeight),resources(vkDev),depthTexture(resources.addDepthTexture(0,0,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)),screenRenderPass(resources.addFullScreenPass()),screenRenderPass_NpDepth(resources.addFullScreenPass(false)),finalRenderPass(resources.addFullScreenPass(true,RenderPassCreateInfo{.clearColor_=false,.clearDepth_=false,.flags_=eRenderPassBit_Last})),clearRenderPass(resources
