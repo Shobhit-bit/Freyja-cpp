@@ -36,4 +36,14 @@ struct VulkanRenderContext{
     RenderPass clearRenderPass,finalRenderPass;
     std::vector<VkFramebuffer> swapchainFramebuffers;
     std::vector<VkFramebuffer> swapchainFramebuffers_NoDepth;
-    VulkanRenderContext(void* window,uint32_t screenWidth,uint32_t screenHeight) : ctxCreator(vk,vkDev,window,screenWidth,screenHeight),resources(vkDev),depthTexture(resources.addDepthTexture(0,0,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)),screenRenderPass(resources.addFullScreenPass()),screenRenderPass_NpDepth(resources.addFullScreenPass(false)),finalRenderPass(resources.addFullScreenPass(true,RenderPassCreateInfo{.clearColor_=false,.clearDepth_=false,.flags_=eRenderPassBit_Last})),clearRenderPass(resources
+    VulkanRenderContext(void* window,uint32_t screenWidth,uint32_t screenHeight) : ctxCreator(vk,vkDev,window,screenWidth,screenHeight),resources(vkDev),depthTexture(resources.addDepthTexture(0,0,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)),screenRenderPass(resources.addFullScreenPass()),screenRenderPass_NpDepth(resources.addFullScreenPass(false)),finalRenderPass(resources.addFullScreenPass(true,RenderPassCreateInfo{.clearColor_=false,.clearDepth_=false,.flags_=eRenderPassBit_Last})),clearRenderPass(resources.addFullScreenPass(true,RenderPassCreateInfo{.clearColor_ = true,.clearDepth_ = true,.flags_= eRenderPassBit_First})),swapchainFramebuffer(resources.addFrameBuffers(screenRenderPass.handle,depthTexture.image.imageView)),swapchainFramebuffers_NoDepth(resources.addFraneBuffers(screenRenderPass_NoDepth.handle))
+    {}
+    void updateBuffers(uint32_T imageIndex){
+        for(auto& r:onScreenRenderers_)
+            if(r.enabled_)
+                r.renderer_.updateBuffers(imageIndex);
+    }
+    void beginRenderPass(VkCommandBuffer cmdBuffer,VkRenderPass pass,size_t currentImage,const VkRect2D area,VkFramebuffer fb = VK_NULL_HANDLE,uint32_t clearValueCount = 0,const VkClearValue* clearValues = nullptr){
+        const VkRenderPassBeginInfo renderPassInfo = {.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,.renderPass = pass,.framebuffer = (fb != VK_NULL_HANDLE) ? fb:swapchainFramebuffers[currentImage],.renderArea = area,.clearValueCount = clearValueCount,.pClearValues = clearValues};
+        vkCmdBeginRenderPass(cmdBuffer,&renderPassInfo,VK_SUBPASS_CONTENTS_INLINE);}};
+
