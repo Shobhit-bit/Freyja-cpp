@@ -5,14 +5,11 @@ static void VK_ASSERT(bool check){
 void createInstance(VkInstance* instance){
     VK_ASSERT(volkInitialize() == VK_SUCCESS);
     const std::vector<const char*> layers = {"VK_LAYER_KHRONOS_validation"};
-    const std::vector<const char*> exts = { "VK_KHR_surface",
-#if defined (_WIN32)
-        "VK_KHR_win32_surface",
-#endif
-#if defined (__linux__)
-        "VK_KHR_xcb_surface",
-#endif
-        VK_EXT_DEBUG_UTILS_EXTENSION_NAME,VK_EXT_DEBUG_REPORT_EXTENSION_NAME};
+    uint32_t glfwExtCount = 0;   // asks GLFW for the right surface extensions (Wayland on Hyprland, xcb/win32 elsewhere)
+    const char** glfwExts = glfwGetRequiredInstanceExtensions(&glfwExtCount);
+    std::vector<const char*> exts(glfwExts,glfwExts + glfwExtCount);
+    exts.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+    exts.push_back(VK_EXT_DEBUG_REPORT_EXTENSION_NAME);
     const VkApplicationInfo appInfo = {.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,.pNext =nullptr,.pApplicationName = "Vulkan",.applicationVersion = VK_MAKE_VERSION(1,0,0),.pEngineName = "No Engine",.engineVersion = VK_MAKE_VERSION(1,0,0),.apiVersion = VK_API_VERSION_1_1};
     const VkInstanceCreateInfo createInfo = {.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,.pNext = nullptr,.flags=0,.pApplicationInfo = &appInfo,.enabledLayerCount = static_cast<uint32_t>(layers.size()),.ppEnabledLayerNames = layers.data(),.enabledExtensionCount = static_cast<uint32_t>(exts.size()),.ppEnabledExtensionNames = exts.data()};
     VK_ASSERT(vkCreateInstance(&createInfo,nullptr,instance) ==VK_SUCCESS);

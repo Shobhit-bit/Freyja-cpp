@@ -14,7 +14,7 @@ bool createTexturedVertexBuffer(VulkanRenderDevice& vkDev,const char* filename,V
     for(unsigned i=0;i!=mesh->mNumVertices;i++){
         const aiVector3D v =mesh->mVertices[i];
         const aiVector3D t = mesh->mTextureCoords[0][i];
-        vertices.push_back({glm::vec3(v.x,v.z,v.y),glm::vec2(t.x,t.y)});}
+        vertices.push_back({glm::vec3(v.x,v.y,v.z),glm::vec2(t.x,t.y)});}
     std::vector<unsigned int> indices;
     for(unsigned i=0;i!=mesh->mNumFaces;i++)
         for(unsigned j=0;j!=3;j++)

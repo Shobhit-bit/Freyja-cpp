@@ -8,8 +8,14 @@
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <imgui/imgui.h>
+#include <imgui.h>
+#if __has_include(<easy/profiler.h>)
 #include <easy/profiler.h>
+#else
+#define EASY_FUNCTION(...)
+#define EASY_BLOCK(...)
+#define EASY_END_BLOCK
+#endif
 // + your framework headers (VulkanRenderDevice, RendererBase, VulkanClear, VulkanFinish, ...)
 // + the other four files from this project: vkcamera.cpp, vktex.cpp, vkrenderer.cpp, vkcanvas.cpp
 using glm::mat4;
@@ -58,7 +64,7 @@ bool initVulkan(){
         exit(EXIT_FAILURE);
     imgui = std::make_unique<ImGuiRenderer>(vkDev);
     modelRenderer = std::make_unique<ModelRenderer>(vkDev,"data/rubber_duck/scene.gltf","data/ch2_sample3_STB.jpg",(uint32_t)sizeof(glm::mat4));
-    cubeRenderer = std::make_unique<CubeRenderer>(vkDev,modelRenderer->getDepthTexture(),"data/something.hdr");
+    cubeRenderer = std::make_unique<CubeRenderer>(vkDev,modelRenderer->getDepthTexture(),"data/texture/street.hdr");
     clear =std::make_unique<VulkanClear>(vkDev,modelRenderer->getDepthTexture());
     finish =std::make_unique<VulkanFinish>(vkDev,modelRenderer->getDepthTexture());
     canvas2d=std::make_unique<VulkanCanvas>(vkDev,VulkanImage{.image = VK_NULL_HANDLE,.imageView = VK_NULL_HANDLE});
@@ -112,7 +118,7 @@ void update3D(uint32_t imageIndex){
     const mat4 ml = glm::rotate(t* glm::rotate(mat4(1.f),glm::pi<float>(),vec3(1,0,0)),angle,vec3(0.0f,1.0f,0.0f));
     const mat4 p =glm::perspective(45.0f,ratio,0.1f,1000.0f);
     const mat4 view = camera.getViewMatrix();
-    const mat4 mtx = p*view*ml;
+    const mat4 mtx = p*view*ml*glm::scale(mat4(1.0f),vec3(0.01f));
     EASY_BLOCK("UpdateUniformBuffers");
     modelRenderer->updateUniformBuffer(vkDev,imageIndex,glm::value_ptr(mtx),sizeof(mat4));
     canvas->updateUniformBuffer(vkDev,p*view,0.0f,imageIndex);
