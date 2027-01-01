@@ -50,11 +50,14 @@ glm::vec3 cameraAngles(-45.0f,0.0f,0.0f);
 CameraPositioner_FirstPerson positioner_firstPerson(cameraPos,vec3(0.0f,0.0f,-1.0f),vec3(0.0f,1.0f,0.0f));
 CameraPositioner_MoveTo positioner_moveTo(cameraPos,cameraAngles);
 Camera camera = Camera(positioner_firstPerson);
-
 bool isDeviceSuitable(VkPhysicalDevice d){
+    VkPhysicalDeviceProperties p;
+    vkGetPhysicalDeviceProperties(d,&p);
     VkPhysicalDeviceFeatures f;
     vkGetPhysicalDeviceFeatures(d,&f);
-    return f.geometryShader == VK_TRUE;}
+    const bool ok = p.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU && f.geometryShader == VK_TRUE;
+    if(ok) printf("Using GPU: %s\n",p.deviceName);
+    return ok;}
 bool initVulkan(){
     EASY_FUNCTION();
     createInstance(&vk.instance);
